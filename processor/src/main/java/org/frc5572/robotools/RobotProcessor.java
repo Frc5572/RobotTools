@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
-import javax.annotation.processing.SupportedSourceVersion;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.TypeElement;
 import org.frc5572.robotools.autolog.AutoLogGenerator;
@@ -16,7 +15,6 @@ import org.frc5572.robotools.typestate.TypeStateBuilderGenerator;
 /**
  * Annotation processor for checks. Used by VS Code.
  */
-@SupportedSourceVersion(SourceVersion.RELEASE_11)
 public class RobotProcessor extends AbstractProcessor {
 
     private AnnotationGenerator[] generators = new AnnotationGenerator[] {
@@ -34,6 +32,15 @@ public class RobotProcessor extends AbstractProcessor {
         for (var gen : generators) {
             gen.init(processingEnv);
         }
+    }
+
+    /**
+     * Supports whatever Java version the compiler does, so builds don't warn when robot code moves
+     * to a newer Java (WPILib 2027 uses Java 25).
+     */
+    @Override
+    public SourceVersion getSupportedSourceVersion() {
+        return SourceVersion.latestSupported();
     }
 
     @Override

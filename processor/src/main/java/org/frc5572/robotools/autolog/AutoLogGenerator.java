@@ -10,6 +10,7 @@ import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Types;
 import javax.tools.Diagnostic;
 import org.frc5572.robotools.AnnotationGenerator;
 import org.frc5572.robotools.Utilities;
@@ -48,8 +49,13 @@ public class AutoLogGenerator implements AnnotationGenerator {
             Map.entry("java.lang.Integer[]", "int[]"), Map.entry("java.lang.Long[]", "long[]"),
             Map.entry("java.lang.Float[]", "float[]"), Map.entry("java.lang.Double[]", "double[]"));
 
+    /** WPILib 2027 units. Measure fields are logged with {@code putMeasure}/{@code getMeasure}. */
+    private static final String MEASURE = "org.wpilib.units.Measure";
+
     private ProcessingEnvironment processingEnv;
     private boolean akitProcessorPresent;
+    /** Erased {@code Measure} type, or null if WPILib units aren't on the classpath. */
+    private TypeMirror measureType;
 
     @Override
     public void init(ProcessingEnvironment env) {
@@ -83,6 +89,10 @@ public class AutoLogGenerator implements AnnotationGenerator {
     }
 
     private void generateFor(TypeElement classElement) {
+        TypeElement measureElement = processingEnv.getElementUtils().getTypeElement(MEASURE);
+        measureType = measureElement != null
+            ? processingEnv.getTypeUtils().erasure(measureElement.asType()) : null;
+
         String autoLoggedName = classElement.getSimpleName() + "AutoLogged";
         String autoLoggedPackage = Utilities.getPackageName(classElement);
         ClassName autoLoggedType = ClassName.get(autoLoggedPackage, autoLoggedName);
@@ -156,15 +166,27 @@ public class AutoLogGenerator implements AnnotationGenerator {
             return false;
         }
 
-        toLog.addCode("table.put($S, $L);\n", key, name);
-        fromLog.addCode("$L = table.get($S, $L);\n", name, key, name);
+        if (isMeasure(type)) {
+            toLog.addCode("table.putMeasure($S, $L);\n", key, name);
+            fromLog.addCode("$L = table.getMeasure($S, $L);\n", name, key, name);
+        } else {
+            toLog.addCode("table.put($S, $L);\n", key, name);
+            fromLog.addCode("$L = table.get($S, $L);\n", name, key, name);
+        }
         if (type.getKind() == TypeKind.ARRAY) {
             clone.addCode("copy.$L = this.$L.clone();\n", name, name);
-        } else if (typeName.startsWith("edu.wpi.first.units.MutableMeasure")) {
-            clone.addCode("copy.$L = this.$L.mutableCopy();\n", name, name);
         } else {
             clone.addCode("copy.$L = this.$L;\n", name, name);
         }
         return true;
+    }
+
+    /** Whether {@code type} is a WPILib {@code Measure} (immutable in 2027, so no deep copy). */
+    private boolean isMeasure(TypeMirror type) {
+        if (measureType == null || type.getKind() != TypeKind.DECLARED) {
+            return false;
+        }
+        Types types = processingEnv.getTypeUtils();
+        return types.isAssignable(types.erasure(type), measureType);
     }
 }

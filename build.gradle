@@ -16,13 +16,17 @@ subprojects {
         mavenCentral()
     }
 
+    // WPILib 2027 robot code (SystemCore) runs on Java 25. The toolchain is
+    // downloaded automatically if no local JDK 25 is found (see settings.gradle).
     java {
         withSourcesJar()
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
     }
 
-    // Robot code runs on the roboRIO's Java 17.
     tasks.withType(JavaCompile).configureEach {
-        options.release = 17
+        options.release = 25
     }
 
     publishing {

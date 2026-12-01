@@ -32,6 +32,10 @@ public class AutoLogTest {
         "    public double get(String key, double d) { return d; }",
         "    public double[] get(String key, double[] d) { return d; }",
         "    public String get(String key, String d) { return d; }",
+        "    public <U extends org.wpilib.units.Unit> void putMeasure(String key,",
+        "        org.wpilib.units.Measure<U> v) {}",
+        "    public <U extends org.wpilib.units.Unit, M extends org.wpilib.units.Measure<U>>",
+        "        M getMeasure(String key, M d) { return d; }",
         "}"
     );
 
@@ -44,14 +48,33 @@ public class AutoLogTest {
         "    void fromLog(LogTable table);",
         "}"
     );
+    private static final JavaFileObject UNIT = JavaFileObjects.forSourceLines(
+        "org.wpilib.units.Unit",
+        "package org.wpilib.units;",
+        "public class Unit {}"
+    );
+
+    private static final JavaFileObject MEASURE = JavaFileObjects.forSourceLines(
+        "org.wpilib.units.Measure",
+        "package org.wpilib.units;",
+        "public interface Measure<U extends Unit> {}"
+    );
+
+    private static final JavaFileObject ANGLE = JavaFileObjects.forSourceLines(
+        "org.wpilib.units.measure.Angle",
+        "package org.wpilib.units.measure;",
+        "public record Angle(double value) implements org.wpilib.units.Measure<org.wpilib.units.Unit> {}"
+    );
     // @formatter:on
 
     private Compilation compile(JavaFileObject... inputs) {
-        JavaFileObject[] all = new JavaFileObject[inputs.length + 3];
+        JavaFileObject[] all = new JavaFileObject[inputs.length + 5];
         all[0] = ANNOTATION;
         all[1] = LOG_TABLE;
         all[2] = LOGGABLE_INPUTS;
-        System.arraycopy(inputs, 0, all, 3, inputs.length);
+        all[3] = UNIT;
+        all[4] = MEASURE;
+        System.arraycopy(inputs, 0, all, 5, inputs.length);
         return javac().withProcessors(new RobotProcessor()).compile(all);
     }
 
@@ -165,5 +188,33 @@ public class AutoLogTest {
 
         assertThat(compilation).failed();
         assertThat(compilation).hadErrorContaining("is not supported");
+    }
+
+    /** WPILib 2027 measures are logged with putMeasure/getMeasure, like AdvantageKit does. */
+    @Test
+    public void logsMeasuresWithMeasureMethods() {
+        // @formatter:off
+        JavaFileObject input = JavaFileObjects.forSourceLines(
+            "frc.robot.ArmInputs",
+            "package frc.robot;",
+            "import org.littletonrobotics.junction.AutoLog;",
+            "import org.wpilib.units.measure.Angle;",
+            "@AutoLog",
+            "public class ArmInputs {",
+            "    public Angle position = new Angle(0.0);",
+            "    public double current = 0.0;",
+            "}"
+        );
+        // @formatter:on
+
+        Compilation compilation = compile(ANGLE, input);
+
+        assertThat(compilation).succeededWithoutWarnings();
+        var generated = assertThat(compilation)
+            .generatedSourceFile("frc/robot/ArmInputsAutoLogged").contentsAsUtf8String();
+        generated.contains("table.putMeasure(\"Position\", position);");
+        generated.contains("position = table.getMeasure(\"Position\", position);");
+        generated.contains("table.put(\"Current\", current);");
+        generated.contains("copy.position = this.position;");
     }
 }

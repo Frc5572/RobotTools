@@ -93,7 +93,8 @@ public class AutoLogGenerator implements AnnotationGenerator {
             .addAnnotation(Override.class).addModifiers(Modifier.PUBLIC)
             .addParameter(LOG_TABLE, "table");
         MethodSpec.Builder clone = MethodSpec.methodBuilder("clone").addModifiers(Modifier.PUBLIC)
-            .returns(autoLoggedType).addCode("$L copy = new $L();\n", autoLoggedName, autoLoggedName);
+            .returns(autoLoggedType)
+            .addCode("$L copy = new $L();\n", autoLoggedName, autoLoggedName);
 
         boolean ok = true;
         TypeElement current = classElement;

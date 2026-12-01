@@ -10,61 +10,8 @@ import com.google.testing.compile.JavaFileObjects;
 /** Tests for {@code @TypeStateBuilder} */
 public class TypeStateBuilderTest {
 
-    // @formatter:off
-    private static final JavaFileObject ANN_TYPESTATE_BUILDER = JavaFileObjects.forSourceLines(
-        "frc.robot.util.typestate.TypeStateBuilder",
-        "package frc.robot.util.typestate;",
-        "import java.lang.annotation.*;",
-        "@Retention(RetentionPolicy.CLASS)",
-        "@Target(ElementType.CONSTRUCTOR)",
-        "public @interface TypeStateBuilder {",
-        "    String value() default \"\";",
-        "    boolean linear() default false;",
-        "}"
-    );
-    private static final JavaFileObject ANN_INIT_FIELD = JavaFileObjects.forSourceLines(
-        "frc.robot.util.typestate.InitField",
-        "package frc.robot.util.typestate;",
-        "import java.lang.annotation.*;",
-        "@Retention(RetentionPolicy.CLASS)",
-        "@Target(ElementType.PARAMETER)",
-        "public @interface InitField {}"
-    );
-    private static final JavaFileObject ANN_REQUIRED_FIELD = JavaFileObjects.forSourceLines(
-        "frc.robot.util.typestate.RequiredField",
-        "package frc.robot.util.typestate;",
-        "import java.lang.annotation.*;",
-        "@Retention(RetentionPolicy.CLASS)",
-        "@Target(ElementType.PARAMETER)",
-        "public @interface RequiredField {",
-        "    AltMethod[] alt() default {};",
-        "}"
-    );
-    private static final JavaFileObject ANN_OPTIONAL_FIELD = JavaFileObjects.forSourceLines(
-        "frc.robot.util.typestate.OptionalField",
-        "package frc.robot.util.typestate;",
-        "import java.lang.annotation.*;",
-        "@Retention(RetentionPolicy.CLASS)",
-        "@Target(ElementType.PARAMETER)",
-        "public @interface OptionalField {",
-        "    String value();",
-        "    AltMethod[] alt() default {};",
-        "}"
-    );
-    private static final JavaFileObject ANN_ALT_METHOD = JavaFileObjects.forSourceLines(
-        "frc.robot.util.typestate.AltMethod",
-        "package frc.robot.util.typestate;",
-        "public @interface AltMethod {",
-        "    Class<?> type();",
-        "    String parameter_name() default \"\";",
-        "    String value();",
-        "}"
-    );
-    // @formatter:on
-
     private Compilation compile(JavaFileObject input) {
-        return javac().withProcessors(new RobotProcessor()).compile(ANN_TYPESTATE_BUILDER,
-            ANN_INIT_FIELD, ANN_REQUIRED_FIELD, ANN_OPTIONAL_FIELD, ANN_ALT_METHOD, input);
+        return javac().withProcessors(new RobotProcessor()).compile(input);
     }
 
     /** No value() -> builder name is {ClassName}Builder. */
@@ -74,7 +21,7 @@ public class TypeStateBuilderTest {
         JavaFileObject input = JavaFileObjects.forSourceLines(
             "frc.robot.util.tunable.Color",
             "package frc.robot.util.tunable;",
-            "import frc.robot.util.typestate.*;",
+            "import org.frc5572.robotools.annotations.typestate.*;",
             "public class Color {",
             "    public final int r;",
             "    @TypeStateBuilder",
@@ -96,7 +43,7 @@ public class TypeStateBuilderTest {
         JavaFileObject input = JavaFileObjects.forSourceLines(
             "frc.robot.util.tunable.Config",
             "package frc.robot.util.tunable;",
-            "import frc.robot.util.typestate.*;",
+            "import org.frc5572.robotools.annotations.typestate.*;",
             "public class Config {",
             "    public final double value;",
             "    @TypeStateBuilder(\"SpecialBuilder\")",
@@ -120,7 +67,7 @@ public class TypeStateBuilderTest {
         JavaFileObject input = JavaFileObjects.forSourceLines(
             "frc.robot.util.tunable.Point",
             "package frc.robot.util.tunable;",
-            "import frc.robot.util.typestate.*;",
+            "import org.frc5572.robotools.annotations.typestate.*;",
             "public class Point {",
             "    public final int x, y;",
             "    @TypeStateBuilder",
@@ -153,7 +100,7 @@ public class TypeStateBuilderTest {
         JavaFileObject input = JavaFileObjects.forSourceLines(
             "frc.robot.util.tunable.Gains",
             "package frc.robot.util.tunable;",
-            "import frc.robot.util.typestate.*;",
+            "import org.frc5572.robotools.annotations.typestate.*;",
             "public class Gains {",
             "    public final double kP, kI;",
             "    @TypeStateBuilder",
@@ -184,7 +131,7 @@ public class TypeStateBuilderTest {
         JavaFileObject input = JavaFileObjects.forSourceLines(
             "frc.robot.util.tunable.Step",
             "package frc.robot.util.tunable;",
-            "import frc.robot.util.typestate.*;",
+            "import org.frc5572.robotools.annotations.typestate.*;",
             "public class Step {",
             "    public final int a, b;",
             "    @TypeStateBuilder(linear = true)",

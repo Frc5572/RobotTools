@@ -16,7 +16,7 @@ public interface AnnotationGenerator {
 
     /**
      * @return the full canonical name of the annotation type this generator handles e.g.
-     *         "frc.robot.util.GenerateEmptyIO"
+     *         "org.frc5572.robotools.annotations.GenerateEmptyIO"
      */
     public String getAnnotationQualifiedName();
 

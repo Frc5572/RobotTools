@@ -13,8 +13,8 @@ public record AltMethod(TypeMirror type, String parameterName, String code) {
             return null;
         }
 
-        if (!mirror.getAnnotationType().asElement().getSimpleName().toString()
-            .equals("AltMethod")) {
+        if (!Utilities.isAnnotation(mirror,
+            org.frc5572.robotools.annotations.typestate.AltMethod.class)) {
             System.out.println("annotation name doesn't match "
                 + mirror.getAnnotationType().asElement().getSimpleName().toString());
             return null;

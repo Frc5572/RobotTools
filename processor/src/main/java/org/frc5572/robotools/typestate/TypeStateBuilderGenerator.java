@@ -31,7 +31,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
 
     @Override
     public String getAnnotationQualifiedName() {
-        return "frc.robot.util.typestate.TypeStateBuilder";
+        return org.frc5572.robotools.annotations.typestate.TypeStateBuilder.class
+            .getCanonicalName();
     }
 
     @Override
@@ -51,8 +52,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
             boolean isLinear = false;
             // System.out.println("Processing " + builderPackage + "." + builderName);
             for (var mirror : constructorElement.getAnnotationMirrors()) {
-                if (!mirror.getAnnotationType().asElement().getSimpleName().toString()
-                    .equals("TypeStateBuilder")) {
+                if (!Utilities.isAnnotation(mirror,
+                    org.frc5572.robotools.annotations.typestate.TypeStateBuilder.class)) {
                     continue;
                 }
                 for (var ev : mirror.getElementValues().entrySet()) {
@@ -76,8 +77,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
                 boolean found = false;
                 VariableElement param = params.get(i);
                 for (var mirror : param.getAnnotationMirrors()) {
-                    if (mirror.getAnnotationType().asElement().getSimpleName().toString()
-                        .equals("InitField")) {
+                    if (Utilities.isAnnotation(mirror,
+                        org.frc5572.robotools.annotations.typestate.InitField.class)) {
                         if (found) {
                             processingEnv.getMessager().printMessage(Kind.ERROR,
                                 "Each parameter of a TypeStateBuilder constructor can only "
@@ -86,8 +87,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
                         }
                         fields.add(new InitField(param.asType(), param.getSimpleName().toString()));
                         found = true;
-                    } else if (mirror.getAnnotationType().asElement().getSimpleName().toString()
-                        .equals("RequiredField")) {
+                    } else if (Utilities.isAnnotation(mirror,
+                        org.frc5572.robotools.annotations.typestate.RequiredField.class)) {
                         if (found) {
                             processingEnv.getMessager().printMessage(Kind.ERROR,
                                 "Each parameter of a TypeStateBuilder constructor can only "
@@ -97,8 +98,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
                         fields.add(RequiredField.fromAnnotation(param.asType(),
                             param.getSimpleName().toString(), mirror));
                         found = true;
-                    } else if (mirror.getAnnotationType().asElement().getSimpleName().toString()
-                        .equals("OptionalField")) {
+                    } else if (Utilities.isAnnotation(mirror,
+                        org.frc5572.robotools.annotations.typestate.OptionalField.class)) {
                         if (found) {
                             processingEnv.getMessager().printMessage(Kind.ERROR,
                                 "Each parameter of a TypeStateBuilder constructor can only "

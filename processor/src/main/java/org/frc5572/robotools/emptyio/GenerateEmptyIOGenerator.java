@@ -14,6 +14,7 @@ import javax.lang.model.type.TypeMirror;
 import javax.tools.Diagnostic;
 import org.frc5572.robotools.AnnotationGenerator;
 import org.frc5572.robotools.Utilities;
+import org.frc5572.robotools.annotations.GenerateEmptyIO;
 import com.squareup.javapoet.JavaFile;
 import com.squareup.javapoet.MethodSpec;
 import com.squareup.javapoet.ParameterSpec;
@@ -34,7 +35,7 @@ public class GenerateEmptyIOGenerator implements AnnotationGenerator {
 
     @Override
     public String getAnnotationQualifiedName() {
-        return "frc.robot.util.GenerateEmptyIO";
+        return GenerateEmptyIO.class.getCanonicalName();
     }
 
     @Override
@@ -47,8 +48,7 @@ public class GenerateEmptyIOGenerator implements AnnotationGenerator {
             List<TypeMirror> params = new ArrayList<>();
 
             for (var mirror : classElement.getAnnotationMirrors()) {
-                if (!mirror.getAnnotationType().asElement().getSimpleName().toString()
-                    .equals("GenerateEmptyIO")) {
+                if (!Utilities.isAnnotation(mirror, GenerateEmptyIO.class)) {
                     continue;
                 }
                 for (var ev : mirror.getElementValues().entrySet()) {

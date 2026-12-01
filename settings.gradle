@@ -1,0 +1,4 @@
+rootProject.name = 'RobotTools'
+
+include 'annotations'
+include 'processor'

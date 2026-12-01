@@ -1,5 +1,6 @@
 package org.frc5572.robotools;
 
+import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.List;
 import javax.lang.model.element.AnnotationMirror;
@@ -7,6 +8,7 @@ import javax.lang.model.element.AnnotationValue;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.PackageElement;
+import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.SimpleAnnotationValueVisitor8;
 
@@ -206,4 +208,17 @@ public class Utilities {
         return value.accept(new AnnotationMirrorVisitor(), null);
     }
 
+
+    /**
+     * Checks whether an annotation mirror is of the given annotation type, by qualified name.
+     *
+     * @param mirror the annotation mirror to check
+     * @param type the annotation class to compare against
+     * @return {@code true} if {@code mirror} is an instance of {@code type}
+     */
+    public static boolean isAnnotation(AnnotationMirror mirror,
+        Class<? extends Annotation> type) {
+        return mirror.getAnnotationType().asElement() instanceof TypeElement element
+            && element.getQualifiedName().contentEquals(type.getCanonicalName());
+    }
 }

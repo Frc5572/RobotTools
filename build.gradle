@@ -16,17 +16,14 @@ subprojects {
         mavenCentral()
     }
 
-    // WPILib 2027 robot code (SystemCore) runs on Java 25. The toolchain is
-    // downloaded automatically if no local JDK 25 is found (see settings.gradle).
     java {
         withSourcesJar()
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
     }
 
+    // Compile for Java 17 so one build works for both seasons: Java 17 bytecode
+    // loads on WPILib 2026 (Java 17) and WPILib 2027 (Java 25) toolchains.
     tasks.withType(JavaCompile).configureEach {
-        options.release = 25
+        options.release = 17
     }
 
     publishing {

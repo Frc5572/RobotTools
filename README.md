@@ -1,7 +1,7 @@
 ## Usage
 
-This branch targets WPILib 2027, which requires Java 25 (robot code and the processor are both
-compiled for Java 25).
+The same release works with WPILib 2026 (Java 17) and WPILib 2027 (Java 25); no configuration is
+needed when switching seasons.
 
 In `build.gradle`, add the following
 
@@ -30,8 +30,10 @@ Unlike AdvantageKit's own processor, it supports Gradle incremental compilation.
 `annotationProcessor "org.littletonrobotics.akit:akit-autolog:..."`. If AdvantageKit's processor is
 still present, RobotTools leaves `@AutoLog` to it.
 
-Fields of WPILib units types (`org.wpilib.units.Measure` and subtypes such as `Angle`) are
-logged with `putMeasure`/`getMeasure`, matching AdvantageKit's 2027 processor.
+Units fields are handled the same way AdvantageKit's processor for each season handles them:
+2027 units (`org.wpilib.units.Measure` and subtypes such as `Angle`) are logged with
+`putMeasure`/`getMeasure`; 2026 units (`edu.wpi.first.units`) use `put`/`get`, and
+`MutableMeasure` fields are deep-copied in `clone()`.
 
 Gradle only compiles incrementally if *every* annotation processor supports it. WPILib's Epilogue
 processor (`annotationProcessor wpi.java.deps.wpilibAnnotations()`) does not, so remove it if you

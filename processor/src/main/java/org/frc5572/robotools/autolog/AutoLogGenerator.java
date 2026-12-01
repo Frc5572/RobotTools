@@ -49,12 +49,19 @@ public class AutoLogGenerator implements AnnotationGenerator {
             Map.entry("java.lang.Integer[]", "int[]"), Map.entry("java.lang.Long[]", "long[]"),
             Map.entry("java.lang.Float[]", "float[]"), Map.entry("java.lang.Double[]", "double[]"));
 
-    /** WPILib 2027 units. Measure fields are logged with {@code putMeasure}/{@code getMeasure}. */
+    /**
+     * WPILib 2027+ units. Measure fields are logged with {@code putMeasure}/{@code getMeasure}, as
+     * AdvantageKit 2027 does. 2026 units ({@code edu.wpi.first.units}) keep using plain
+     * {@code put}/{@code get}. Which one applies is decided per field from the field's type, so
+     * the same processor works for both seasons.
+     */
     private static final String MEASURE = "org.wpilib.units.Measure";
+    /** WPILib 2026 mutable measures, which need a deep copy in {@code clone()}. */
+    private static final String MUTABLE_MEASURE_2026 = "edu.wpi.first.units.MutableMeasure";
 
     private ProcessingEnvironment processingEnv;
     private boolean akitProcessorPresent;
-    /** Erased {@code Measure} type, or null if WPILib units aren't on the classpath. */
+    /** Erased 2027 {@code Measure} type, or null if WPILib 2027 units aren't on the classpath. */
     private TypeMirror measureType;
 
     @Override
@@ -175,13 +182,15 @@ public class AutoLogGenerator implements AnnotationGenerator {
         }
         if (type.getKind() == TypeKind.ARRAY) {
             clone.addCode("copy.$L = this.$L.clone();\n", name, name);
+        } else if (typeName.startsWith(MUTABLE_MEASURE_2026)) {
+            clone.addCode("copy.$L = this.$L.mutableCopy();\n", name, name);
         } else {
             clone.addCode("copy.$L = this.$L;\n", name, name);
         }
         return true;
     }
 
-    /** Whether {@code type} is a WPILib {@code Measure} (immutable in 2027, so no deep copy). */
+    /** Whether {@code type} is a WPILib 2027+ {@code Measure} (immutable, so no deep copy). */
     private boolean isMeasure(TypeMirror type) {
         if (measureType == null || type.getKind() != TypeKind.DECLARED) {
             return false;

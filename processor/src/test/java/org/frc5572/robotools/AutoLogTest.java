@@ -48,6 +48,18 @@ public class AutoLogTest {
         "    void fromLog(LogTable table);",
         "}"
     );
+    /** 2026 LogTable: generic put/get for unit measures, no putMeasure. */
+    private static final JavaFileObject LOG_TABLE_2026 = JavaFileObjects.forSourceLines(
+        "org.littletonrobotics.junction.LogTable",
+        "package org.littletonrobotics.junction;",
+        "public class LogTable {",
+        "    public <U extends edu.wpi.first.units.Unit> void put(String key,",
+        "        edu.wpi.first.units.Measure<U> v) {}",
+        "    public <U extends edu.wpi.first.units.Unit, M extends edu.wpi.first.units.Measure<U>>",
+        "        M get(String key, M d) { return d; }",
+        "}"
+    );
+
     private static final JavaFileObject UNIT = JavaFileObjects.forSourceLines(
         "org.wpilib.units.Unit",
         "package org.wpilib.units;",
@@ -216,5 +228,52 @@ public class AutoLogTest {
         generated.contains("position = table.getMeasure(\"Position\", position);");
         generated.contains("table.put(\"Current\", current);");
         generated.contains("copy.position = this.position;");
+    }
+
+    /** WPILib 2026 units keep plain put/get, and mutable measures are deep-copied. */
+    @Test
+    public void handles2026UnitsLikeAdvantageKit2026() {
+        // @formatter:off
+        JavaFileObject unit = JavaFileObjects.forSourceLines(
+            "edu.wpi.first.units.Unit",
+            "package edu.wpi.first.units;",
+            "public class Unit {}"
+        );
+        JavaFileObject measure = JavaFileObjects.forSourceLines(
+            "edu.wpi.first.units.Measure",
+            "package edu.wpi.first.units;",
+            "public interface Measure<U extends Unit> {}"
+        );
+        JavaFileObject mutable = JavaFileObjects.forSourceLines(
+            "edu.wpi.first.units.MutableMeasure",
+            "package edu.wpi.first.units;",
+            "public class MutableMeasure<U extends Unit> implements Measure<U> {",
+            "    public MutableMeasure<U> mutableCopy() { return this; }",
+            "}"
+        );
+        JavaFileObject input = JavaFileObjects.forSourceLines(
+            "frc.robot.ArmInputs",
+            "package frc.robot;",
+            "import edu.wpi.first.units.*;",
+            "import org.littletonrobotics.junction.AutoLog;",
+            "@AutoLog",
+            "public class ArmInputs {",
+            "    public Measure<Unit> position = null;",
+            "    public MutableMeasure<Unit> velocity = null;",
+            "}"
+        );
+        // @formatter:on
+
+        // Compile without the 2027 org.wpilib.units stubs, as a 2026 project would.
+        Compilation compilation = javac().withProcessors(new RobotProcessor()).compile(ANNOTATION,
+            LOG_TABLE_2026, LOGGABLE_INPUTS, unit, measure, mutable, input);
+
+        assertThat(compilation).succeeded();
+        var generated = assertThat(compilation)
+            .generatedSourceFile("frc/robot/ArmInputsAutoLogged").contentsAsUtf8String();
+        generated.contains("table.put(\"Position\", position);");
+        generated.contains("velocity = table.get(\"Velocity\", velocity);");
+        generated.contains("copy.position = this.position;");
+        generated.contains("copy.velocity = this.velocity.mutableCopy();");
     }
 }

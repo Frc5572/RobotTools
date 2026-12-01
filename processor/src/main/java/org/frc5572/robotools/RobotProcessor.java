@@ -35,8 +35,8 @@ public class RobotProcessor extends AbstractProcessor {
     }
 
     /**
-     * Supports whatever Java version the compiler does, so builds don't warn when robot code moves
-     * to a newer Java (WPILib 2027 uses Java 25).
+     * Supports whatever Java version the compiler does, so builds don't warn on newer Java (WPILib
+     * 2026 uses Java 17, 2027 uses Java 25).
      */
     @Override
     public SourceVersion getSupportedSourceVersion() {

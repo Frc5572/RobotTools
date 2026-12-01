@@ -9,6 +9,7 @@ import javax.annotation.processing.RoundEnvironment;
 import javax.annotation.processing.SupportedSourceVersion;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.TypeElement;
+import org.frc5572.robotools.autolog.AutoLogGenerator;
 import org.frc5572.robotools.emptyio.GenerateEmptyIOGenerator;
 import org.frc5572.robotools.typestate.TypeStateBuilderGenerator;
 
@@ -22,6 +23,7 @@ public class RobotProcessor extends AbstractProcessor {
         // @formatter:off
         new GenerateEmptyIOGenerator(), 
         new TypeStateBuilderGenerator(),
+        new AutoLogGenerator(),
         // @formatter:on
     };
 

@@ -2,6 +2,7 @@ package org.frc5572.robotools;
 
 import static com.google.testing.compile.CompilationSubject.assertThat;
 import static com.google.testing.compile.Compiler.javac;
+import java.util.Set;
 import javax.tools.JavaFileObject;
 import org.junit.Test;
 import com.google.testing.compile.Compilation;
@@ -275,5 +276,51 @@ public class AutoLogTest {
         generated.contains("velocity = table.get(\"Velocity\", velocity);");
         generated.contains("copy.position = this.position;");
         generated.contains("copy.velocity = this.velocity.mutableCopy();");
+    }
+
+    /**
+     * RobotProcessor must not claim @AutoLog, or processors after it (AdvantageKit's) never see it.
+     */
+    @Test
+    public void doesNotClaimAutoLogFromLaterProcessors() {
+        // @formatter:off
+        JavaFileObject input = JavaFileObjects.forSourceLines(
+            "frc.robot.SimpleInputs",
+            "package frc.robot;",
+            "import org.littletonrobotics.junction.AutoLog;",
+            "@AutoLog",
+            "public class SimpleInputs {",
+            "    public double value = 0.0;",
+            "}"
+        );
+        // @formatter:on
+
+        java.util.List<String> seen = new java.util.ArrayList<>();
+        javax.annotation.processing.Processor later =
+            new javax.annotation.processing.AbstractProcessor() {
+                @Override
+                public Set<String> getSupportedAnnotationTypes() {
+                    return Set.of("org.littletonrobotics.junction.AutoLog");
+                }
+
+                @Override
+                public javax.lang.model.SourceVersion getSupportedSourceVersion() {
+                    return javax.lang.model.SourceVersion.latestSupported();
+                }
+
+                @Override
+                public boolean process(Set<? extends javax.lang.model.element.TypeElement> annos,
+                    javax.annotation.processing.RoundEnvironment roundEnv) {
+                    annos.forEach(a -> seen.add(a.getQualifiedName().toString()));
+                    return false;
+                }
+            };
+
+        Compilation compilation = javac().withProcessors(new RobotProcessor(), later)
+            .compile(ANNOTATION, LOG_TABLE, LOGGABLE_INPUTS, UNIT, MEASURE, input);
+
+        assertThat(compilation).succeeded();
+        com.google.common.truth.Truth.assertThat(seen)
+            .contains("org.littletonrobotics.junction.AutoLog");
     }
 }

@@ -49,20 +49,25 @@ public class RobotProcessor extends AbstractProcessor {
             .collect(Collectors.toSet());
     }
 
-    /** Process all elements. */
+    /**
+     * Process all elements.
+     *
+     * <p>
+     * Always returns {@code false} so annotations are never claimed. Claiming would stop javac from
+     * passing them to later processors, e.g. AdvantageKit's own {@code @AutoLog} processor, which
+     * {@link AutoLogGenerator} defers to when it is present.
+     */
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
-        boolean handledAny = false;
         for (TypeElement annotation : annotations) {
             String name = annotation.getQualifiedName().toString();
             for (var gen : generators) {
                 if (gen.getAnnotationQualifiedName().equals(name)) {
                     gen.generate(annotation, roundEnv);
-                    handledAny = true;
                 }
             }
         }
-        return handledAny;
+        return false;
     }
 
 }

@@ -120,7 +120,8 @@ public final class TypeStateBuilderGenerator implements AnnotationGenerator {
             }
 
             var specBuilder =
-                TypeSpec.classBuilder(builderName).addModifiers(Modifier.PUBLIC, Modifier.FINAL);
+                TypeSpec.classBuilder(builderName).addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                    .addOriginatingElement(parent);
 
             TypeStateBuilder typeStateBuilder = new TypeStateBuilder(builderName, isLinear,
                 fields.toArray(Field[]::new), parent.asType());

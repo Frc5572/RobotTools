@@ -60,7 +60,8 @@ public class GenerateEmptyIOGenerator implements AnnotationGenerator {
 
             var specBuilder = TypeSpec.classBuilder(emptyClassName)
                 .addSuperinterface(TypeName.get(classElement.asType()))
-                .addModifiers(Modifier.PUBLIC, Modifier.FINAL);
+                .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addOriginatingElement(classElement);
 
             AtomicInteger i = new AtomicInteger();
             var constructor = MethodSpec.constructorBuilder().addModifiers(Modifier.PUBLIC)

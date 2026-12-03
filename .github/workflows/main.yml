@@ -8,9 +8,16 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    container: wpilib/roborio-cross-ubuntu:2025-24.04
+    strategy:
+      matrix:
+        # WPILib 2026 uses Java 17, WPILib 2027 uses Java 25.
+        java: [17, 25]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Compile and run tests on robot code

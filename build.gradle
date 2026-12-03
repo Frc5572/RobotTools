@@ -1,75 +1,74 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 
-plugins {
-    id 'java-library'
-    id 'maven-publish'
-}
+// JitPack publishes every module installed by `publishToMavenLocal`, as
+// com.github.Frc5572.RobotTools:<module>:<tag>. The group matches that, and the
+// version comes from JitPack's VERSION env var, so the processor's dependency on
+// :annotations resolves to the same release. Locally, the version is test-SNAPSHOT.
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
 
-// sourceCompatibility = JavaVersion.VERSION_17
-// targetCompatibility = JavaVersion.VERSION_17
+    group = 'com.github.Frc5572.RobotTools'
+    version = System.getenv('VERSION') ?: 'test-SNAPSHOT'
 
-repositories {
-    mavenCentral()
-}
+    repositories {
+        mavenCentral()
+    }
 
-dependencies {
-    implementation "com.squareup:javapoet:1.13.0"
+    java {
+        withSourcesJar()
+    }
 
-    testImplementation 'junit:junit:4.13.2'
-    testImplementation 'com.google.testing.compile:compile-testing:0.21.0'
-    testImplementation 'com.google.truth:truth:1.4.4'
-}
+    // Compile for Java 17 so one build works for both seasons: Java 17 bytecode
+    // loads on WPILib 2026 (Java 17) and WPILib 2027 (Java 25) toolchains.
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+    }
 
-test {
-    useJUnit()
-}
-
-publishing {
-    publications {
-        maven(MavenPublication) {
-            // Use jitpack format for publishing to mavenLocal
-            groupId = 'com.github.Frc5572'
-            artifactId = 'RobotTools'
-            version = 'test-SNAPSHOT'
-
-            from components.java
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                artifactId = project.name
+                from components.java
+            }
         }
     }
 }
 
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.gradle.api.tasks.testing.logging.TestLogEvent
-
-tasks.withType(Test) {
-    testLogging {
-        // set options for log level LIFECYCLE
-        events TestLogEvent.FAILED,
-               TestLogEvent.PASSED,
-               TestLogEvent.SKIPPED,
-               TestLogEvent.STANDARD_OUT
-        exceptionFormat TestExceptionFormat.FULL
-        showExceptions true
-        showCauses true
-        showStackTraces true
-
-        // set options for log level DEBUG and INFO
-        debug {
-            events TestLogEvent.STARTED,
-                   TestLogEvent.FAILED,
+subprojects {
+    tasks.withType(Test) {
+        testLogging {
+            // set options for log level LIFECYCLE
+            events TestLogEvent.FAILED,
                    TestLogEvent.PASSED,
                    TestLogEvent.SKIPPED,
-                   TestLogEvent.STANDARD_ERROR,
                    TestLogEvent.STANDARD_OUT
             exceptionFormat TestExceptionFormat.FULL
-        }
-        info.events = debug.events
-        info.exceptionFormat = debug.exceptionFormat
+            showExceptions true
+            showCauses true
+            showStackTraces true
 
-        afterSuite { desc, result ->
-            if (!desc.parent) { // will match the outermost suite
-                def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
-                def startItem = '|  ', endItem = '  |'
-                def repeatLength = startItem.length() + output.length() + endItem.length()
-                println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+            // set options for log level DEBUG and INFO
+            debug {
+                events TestLogEvent.STARTED,
+                       TestLogEvent.FAILED,
+                       TestLogEvent.PASSED,
+                       TestLogEvent.SKIPPED,
+                       TestLogEvent.STANDARD_ERROR,
+                       TestLogEvent.STANDARD_OUT
+                exceptionFormat TestExceptionFormat.FULL
+            }
+            info.events = debug.events
+            info.exceptionFormat = debug.exceptionFormat
+
+            afterSuite { desc, result ->
+                if (!desc.parent) { // will match the outermost suite
+                    def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
+                    def startItem = '|  ', endItem = '  |'
+                    def repeatLength = startItem.length() + output.length() + endItem.length()
+                    println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+                }
             }
         }
     }
